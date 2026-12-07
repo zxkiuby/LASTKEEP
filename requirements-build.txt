@@ -1,0 +1,5 @@
+# Outils de BUILD uniquement (le joueur final n'a besoin de rien : tout est dans l'installateur).
+pygame-ce>=2.5.2
+numpy>=1.26          # indispensable : synthèse audio (audio.py)
+pyinstaller>=6.6
+Pillow>=10.0         # uniquement pour tools/make_icon.py

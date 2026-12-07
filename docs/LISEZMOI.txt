@@ -1,0 +1,100 @@
+LASTKEEP - tower defense
+========================
+
+INSTALLATION
+  1. Lancez LASTKEEP-Setup-<version>.exe.
+  2. Choisissez le dossier d'installation (modifiable) et cochez le raccourci Bureau si voulu.
+  3. Jouez : raccourci Bureau ou Menu Demarrer > LASTKEEP.
+  Aucune installation de Python ni d'autre outil n'est necessaire.
+
+SAUVEGARDES
+  %APPDATA%\neon_bastion\   (hors du dossier d'installation)
+  La desinstallation et les mises a jour NE LES SUPPRIMENT PAS.
+  Pour sauvegarder votre progression : copiez ce dossier.
+
+EN CAS DE PROBLEME
+  Le jeu n'ouvre aucune console. Les erreurs sont enregistrees dans :
+    %LOCALAPPDATA%\LASTKEEP\logs\lastkeep.log   (et crash.log pour les plantages natifs)
+  Raccourci : Menu Demarrer > LASTKEEP > Journaux / Logs.
+  Joignez ce fichier lorsque vous signalez un bug.
+  Verification rapide de l'installation (aucune fenetre) :
+    "<dossier d'installation>\LASTKEEP.exe" --selftest   puis lisez le journal.
+
+DESINSTALLATION
+  Parametres Windows > Applications > LASTKEEP, ou Menu Demarrer > LASTKEEP > Desinstaller.
+
+MULTIJOUEUR A DISTANCE AVEC TAILSCALE OU RADMIN VPN
+  Dans Multiplayer > Connection help, choisissez un outil pour afficher le tutoriel et ouvrir son site officiel.
+  Les deux joueurs doivent installer le meme outil et rejoindre le meme reseau prive. L'hote partage son adresse
+  IPv4 VPN et le port indique dans le lobby ; l'ami saisit adresse:port dans Join with a code. Les methodes LAN,
+  code Internet LK-... et relais du serveur restent disponibles. N'utilisez ce reseau qu'avec des personnes de confiance.
+
+ESSAIS MULTIJOUEUR (MODE DEBUG)
+  Dans Multiplayer, activez Network debug ou appuyez sur F3 pour afficher les liens, latences et compteurs
+  lockstep. Dans votre lobby, le bouton Add local test clients (toujours visible pour l'hote) remplit les
+  places libres avec des clients locaux qui utilisent les vrais sockets et la simulation multi; ils se mettent en pret automatiquement.
+  Auto test actions envoie quelques commandes de construction, amelioration, vague et pouvoir. Leurs
+  sauvegardes sont temporaires. Stop local test clients les deconnecte. F4 coupe un lien client pour
+  essayer reconnexion et resynchronisation (sur l'hote, cela cible un client local; sur un client, votre lien).
+  Le client apparait temporairement away/reconnecting pendant sa reconnexion.
+
+  A la creation d'un lobby, choisissez Campaign, Infinite ou Seasonal event (Halloween, Christmas, Summer).
+  Les evenements sont jouables en apercu hors saison, sans recompenses d'evenement. Le HUD affiche les
+  noms des joueurs, leurs degats et leurs eliminations.
+
+MUSIQUE
+  Le jeu embarque une musique pour le menu, une pour les parties et une pour les boss.
+  Pour ajouter les votres, deposez des fichiers .ogg / .mp3 / .wav / .flac dans :
+    %APPDATA%\neon_bastion\Music\menu     (menus)
+    %APPDATA%\neon_bastion\Music\battle   (en partie)
+    %APPDATA%\neon_bastion\Music\boss     (boss, facultatif)
+  Elles s'ajoutent aux musiques fournies et jouent dans un ordre aleatoire.
+  N'utilisez que des musiques dont vous avez les droits.
+
+ARMURERIE (SKINS ET CAISSES)
+  Chaque partie rapporte des couronnes, meme en cas de defaite.
+  Menu principal > Armory : achetez des caisses (Oak, Iron, Royal) et collectionnez des skins
+  de tours, du Common a l'Exotic. Chaque caisse a une pitie : une rarete minimale est
+  garantie toutes les N ouvertures (progression visible). Les doublons rendent des couronnes.
+  Les skins s'equipent dans l'onglet Collection et s'appliquent a la partie suivante.
+  Tout est stocke dans la sauvegarde (%APPDATA%\neon_bastion).
+
+SKINS DE PRESTIGE
+  Chaque tour a 7 skins de prestige, debloques par ses kills cumules (toutes parties confondues) :
+  10 (Rookie), 100 (Silver), 500 (Gold), 2 000 (Platinum), 5 000 (Diamond, anime),
+  15 000 (Master, anime), 50 000 (Legend, anime). Onglet Armory > Prestige.
+  Les caisses speciales (Elemental, Arcane, Prism Vault) contiennent des skins animes.
+
+DEPANNAGE AUDIO
+  Si aucun son : un message rouge s'affiche dans le menu avec la cause, et le detail est dans
+  le journal (Menu Demarrer > LASTKEEP > Journaux). Depuis les sources, numpy est indispensable :
+  pip install pygame-ce numpy
+
+RECOMPENSE QUOTIDIENNE ET SUCCES
+  Menu > Daily reward : une recompense par jour (date du PC), serie de connexion, calendrier de
+  30 jours (bonus aux jours 7, 14, 21 et 30, tickets de caisse offerts). Rater un jour remet la
+  serie a 1. La date de recuperation est enregistree immediatement : relancer le jeu ne permet
+  pas de recuperer deux fois. Si l'horloge du PC est reculee, rien n'est recuperable.
+  Menu > Achievements : 71 succes (faciles, intermediaires, difficiles, secrets) avec XP,
+  couronnes et titres. Onglet Titles : choisissez le titre affiche sous votre niveau.
+
+EVENEMENTS SAISONNIERS
+  Halloween (octobre), Noel (decembre), Ete (juillet et aout) : ouverts automatiquement selon la
+  date locale du PC, avec compte a rebours dans le menu (banniere sous le menu principal).
+  Chaque evenement a sa carte, 3 ennemis exclusifs + un boss, une ambiance (neige, lucioles,
+  soleil), sa musique, 3 skins exclusifs pour toutes les tours et une piste de 10 paliers de
+  recompenses (couronnes, XP, tickets de caisse). Les skins gagnes restent apres l'evenement.
+  Les parties d'evenement ne modifient ni la campagne, ni les etoiles, ni le classement.
+  Si l'horloge du PC est reculee, les evenements et la recompense quotidienne sont suspendus
+  jusqu'a ce que la vraie date rattrape celle deja observee (aucune progression perdue).
+
+CORRECTIFS RECENTS
+  Son : si la carte son ouvre 6 ou 8 canaux (surround), le jeu force maintenant le stereo 16 bits ;
+  sinon un message rouge dans le menu donne la cause exacte (detail dans le journal).
+  Fenetre : toujours en 16:9 (elle se recale quand on la redimensionne ; taille par defaut adaptee
+  au bureau ; mise a l'echelle Windows geree). En plein ecran sur un ecran non 16:9, des bandes
+  noires restent inevitables.
+  Fantome : detecte par 8 tours (Pulse, Cryo, Arc, Inferno, Toxin, Seismic, Vortex, Beacon).
+  Beacon et Nexus ne tuent pas : leur prestige compte des ASSISTANCES (cible marquee par le Beacon,
+  tueur booste par un Nexus).
+  Boss : sequence d'apparition (nom, pouvoirs, phases) a chaque vague de boss ; clic ou Espace pour passer.

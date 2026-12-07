@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Local virtual environments
+.venv/
+.venv-*/
+.venv-build/
+
+# Build outputs and installers
+build/
+dist/
+*.spec.bak
+
+# Local logs and editor metadata
+*.log
+.pytest_cache/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini

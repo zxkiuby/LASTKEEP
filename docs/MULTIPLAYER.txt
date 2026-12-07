@@ -1,0 +1,97 @@
+LASTKEEP - MULTIJOUEUR COOPERATIF P2P (2 a 4 joueurs)
+=====================================================
+
+PRINCIPE
+  Un joueur HEBERGE (aucun serveur de jeu payant) ; les autres le rejoignent. Chaque joueur fait
+  tourner la meme simulation (lockstep) : seules les actions circulent sur le reseau (quelques
+  octets), donc tout le monde voit exactement les memes ennemis, vagues, tours, ressources et la
+  meme victoire / defaite. Base, vies et argent sont communs. Talents et deblocages sont neutralises
+  pour que l'etat soit identique chez tous. Une somme de controle est verifiee toutes les 2 s :
+  en cas de desynchronisation la session est fermee proprement (la sauvegarde n'est jamais touchee).
+
+LANCER UNE PARTIE A DEUX
+  Hote   : Menu > Multiplayer > Create a game > Open the lobby. Copiez un code (Copy).
+  Invite : Menu > Multiplayer > Join with a code > collez le code > Join > "I'm ready".
+  Hote   : "Start the game" quand tout le monde est pret.
+  Tester sur UN seul PC : lancez deux fois le jeu avec une sauvegarde differente
+    (set NEON_BASTION_SAVE_DIR=C:\lk1  puis  set NEON_BASTION_SAVE_DIR=C:\lk2) et utilisez le code LAN.
+
+NOM ET TAG (style Discord 2017)
+  Votre identite s'affiche  Pseudo#4419  : le pseudo se change quand vous voulez (Multiplayer > Change name /
+  profile : le champ est deja selectionne, tapez, Entree), le #4419 est derive de votre Player ID et ne change jamais.
+
+INTERNET « AUTOMATIQUE » (sans rien configurer)
+  A la creation du lobby, le jeu ouvre tout seul le port de la box (UPnP), lit votre adresse publique et affiche
+  un "Internet code" a envoyer a votre ami. Si la box refuse (UPnP desactive) ou si votre operateur partage
+  l'adresse (CGNAT), le jeu vous le dit en clair et propose le relais. Pour que TOUT LE MONDE joue sans reglage,
+  heberger relayserver.py UNE fois (deploy/Dockerfile ou deploy/lastkeep-relay.service) puis mettre son adresse
+  dans config.py : DEFAULT_SERVER = "mon-serveur.exemple:7777"  (comme le fait Essential pour Minecraft).
+  Je ne peux pas heberger ce serveur a votre place : sans lui, le relais n'existe pas.
+
+AFFICHAGE
+  Settings > Display : Windowed / Fullscreen / Borderless window, taille de fenetre ; F11 bascule le plein ecran.
+
+QUATRE FACONS DE SE CONNECTER
+  1. LAN               : code "LK-..." (aucune configuration).
+  2. Internet direct   : "Public code" LK-... ; l'hote doit ouvrir le port TCP 47800 (redirection de port
+                         sur le routeur) et autoriser le jeu dans le pare-feu Windows.
+  3. Reseau prive VPN   : adresse IPv4:port fournie par Tailscale ou Radmin VPN (voir ci-dessous).
+  4. Serveur de presence/relais (facultatif, gratuit, auto-heberge) : code court a 6 caracteres,
+                         invitations, presence en ligne, ET relais automatique quand la connexion directe est
+                         impossible (NAT strict). Menu > Multiplayer > Server > "hote:7777".
+
+RESEAU PRIVE VPN (TAILSCALE OU RADMIN VPN)
+  Autre solution pour jouer a distance : les deux joueurs installent le meme outil et rejoignent le meme reseau
+  prive. Dans Multiplayer > Connection help, les boutons ouvrent les sites officiels et le jeu explique les etapes.
+  L'hote cree son lobby puis partage son adresse IPv4 Tailscale ou Radmin ainsi que le port affiche dans le lobby.
+  L'ami choisit Join with a code et saisit adresse:port (exemple : 100.80.1.2:47800). Les codes LK-... existants,
+  le LAN et le serveur relais restent disponibles. N'envoyez les invitations ou mots de passe VPN qu'a des personnes
+  de confiance. Pour Tailscale, chaque personne utilise son propre compte : ne partagez pas vos identifiants.
+  Telechargements officiels : https://tailscale.com/download/windows et https://www.radmin-vpn.com/.
+  Guide Radmin officiel : https://www.radmin-vpn.com/help/.
+
+SERVEUR (relayserver.py)
+  python relayserver.py --port 7777        (Python 3.10+, aucune dependance, quelques Mo de RAM)
+  Heberger sur n'importe quel PC / VPS / Raspberry Pi ; ouvrir le port TCP choisi. Il ne fait pas tourner le jeu :
+  il met en relation (presence, codes, invitations avec expiration) et relaie les octets si besoin.
+  Sans serveur : LAN et codes directs fonctionnent, mais pas les invitations ni les codes courts.
+  Limite honnete : sans serveur ET sans port ouvert, deux joueurs derriere des NAT stricts ne peuvent pas se joindre.
+
+HISTORIQUE ET INVITATIONS
+  Les joueurs rencontres sont memorises (100 max, doublons fusionnes par Player ID). Depuis le lobby :
+  "Invite from history". Un point vert = en ligne (info du serveur), gris = hors ligne, sombre = inconnu.
+  L'invitation expire (2 min), ne peut pas etre renvoyee en boucle, et n'est consideree comme acceptee
+  qu'une fois le joueur reellement entre dans le lobby.
+
+DECONNEXIONS
+  Client coupe : sa place est gardee 90 s ; il se reconnecte automatiquement (60 s) et rejoue la partie pour
+  rattraper (resynchronisation). Hote qui quitte : la session est fermee proprement pour tous (pas de
+  migration d'hote). Rien ne bloque jamais le jeu : delais et messages explicites partout.
+
+PROFIL
+  Pseudo aleatoire modifiable a tout moment (Multiplayer > Profile) ; Player ID permanent (uuid4) ;
+  tout est stocke dans la sauvegarde existante. Aucun compte, aucun e-mail.
+
+MODE DEBUG POUR LES ESSAIS
+  Dans Multiplayer, activez "Network debug" ou appuyez sur F3. Le panneau affiche le role, le port,
+  les codes, l'etat des liens, la latence des joueurs, les erreurs recentes et les compteurs lockstep.
+  Dans un lobby cree par vous, choisissez "Add local test clients" pour remplir les places libres. Ce
+  bouton active aussi le mode debug si besoin. Ce sont de vraies instances du jeu reliees par des sockets locales; elles se mettent
+  automatiquement en pret et jouent la meme simulation. Leurs sauvegardes sont temporaires.
+  "Auto test actions" leur fait construire, ameliorer et cibler une tour, lancer une vague et utiliser
+  un pouvoir afin d'exercer les commandes partagees. Desactivez-le pour tester les actions manuellement.
+  "Stop local test clients" les deconnecte. Pendant une partie coop, F4 coupe le lien d'un client local
+  si vous etes l'hote, ou votre propre lien si vous etes client. Le joueur apparait temporairement
+  "away/reconnecting" pendant la nouvelle tentative, puis rejoint la partie apres le rejeu.
+  Ces commandes sont actives uniquement avec le mode debug.
+
+MODES MULTIJOUEUR
+  A la creation du lobby, l'hote peut choisir Campaign, Infinite ou Seasonal event, puis choisir
+  Halloween, Christmas ou Summer. Les cartes d'evenement peuvent etre lancees en apercu hors saison;
+  les recompenses saisonnieres restent reservees a la periode de l'evenement. Le HUD de partie affiche
+  les joueurs, leur total de degats et leurs eliminations.
+
+TESTS (sans fenetre)
+  python tools/test_net.py            lobby, invitations, relais, reconnexion (vraies sockets)
+  python tools/test_mp_game.py        2 instances reelles de Game reliees en reseau
+  python tools/test_mp_determinism.py meme partie sous 3 rythmes / graines de hachage

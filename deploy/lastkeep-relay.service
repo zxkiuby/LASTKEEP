@@ -1,0 +1,10 @@
+# /etc/systemd/system/lastkeep-relay.service  (VPS Linux) :  systemctl enable --now lastkeep-relay
+[Unit]
+Description=LASTKEEP presence / relay server
+After=network.target
+[Service]
+ExecStart=/usr/bin/python3 /opt/lastkeep/relayserver.py --port 7777
+Restart=always
+User=nobody
+[Install]
+WantedBy=multi-user.target

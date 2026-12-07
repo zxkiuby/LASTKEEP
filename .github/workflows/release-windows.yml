@@ -1,0 +1,56 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup -y --no-progress
+
+      - name: Ensure tag matches game version
+        shell: pwsh
+        run: |
+          $version = python -c "import config; print(config.GAME_VERSION)"
+          $expected = "v$version"
+          if ("${{ github.ref_name }}" -ne $expected) {
+            throw "Tag must be $expected to match config.GAME_VERSION ($version)."
+          }
+
+      - name: Build game and installer
+        shell: cmd
+        run: build_windows.bat
+
+      - name: Create SHA-256 file
+        shell: pwsh
+        run: |
+          $version = python -c "import config; print(config.GAME_VERSION)"
+          $installer = "dist\LASTKEEP\LASTKEEP-Setup-$version.exe"
+          $hash = (Get-FileHash -Algorithm SHA256 $installer).Hash.ToLowerInvariant()
+          Set-Content -NoNewline -Encoding ascii "${installer}.sha256" "$hash  LASTKEEP-Setup-$version.exe"
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = python -c "import config; print(config.GAME_VERSION)"
+          $installer = "dist\LASTKEEP\LASTKEEP-Setup-$version.exe"
+          gh release create "${{ github.ref_name }}" $installer "${installer}.sha256" `
+            --title "LASTKEEP $version" --generate-notes

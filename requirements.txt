@@ -1,0 +1,4 @@
+# Pour lancer LASTKEEP depuis les sources (python main.py).
+# numpy est INDISPENSABLE au son : sans lui, le jeu se lance mais reste muet.
+pygame-ce>=2.5.2
+numpy>=1.26
