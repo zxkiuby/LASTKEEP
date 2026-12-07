@@ -11,7 +11,7 @@ Sortie : `dist\LASTKEEP\LASTKEEP-Setup-<version>.exe`.
 
 Le raccourci Bureau et le bouton de fin d'installation ouvrent `LASTKEEP-Launcher.exe` :
 accueil LASTKEEP, notes de version, ouverture des journaux/dossier, bouton Jouer et bouton
-Mettre à jour. Celui-ci consulte la dernière release publique de `zxkiuby/LASTKEEP`. Si une
+Mettre à jour. Celui-ci consulte la dernière release publique de `zxkiuby/LASTKEEP-Updates`. Si une
 version plus récente est disponible, le launcher télécharge l'installateur, vérifie son SHA-256,
 puis demande un second clic pour le démarrer. L'installation utilise le même installateur Inno
 Setup et conserve les sauvegardes. Le raccourci « LASTKEEP (jeu direct) » démarre le jeu sans
@@ -23,19 +23,22 @@ Ne jamais exclure `numpy` du spec : sans lui le jeu démarre mais sans aucun son
 
 ## Publier une mise à jour sur GitHub
 
-Le workflow `.github/workflows/release-windows.yml` construit l'installateur Windows et publie
-l'installateur avec son fichier `.sha256` dans une GitHub Release quand un tag `vX.Y.Z` est poussé.
+Le dépôt source `zxkiuby/LASTKEEP` peut rester privé. Les joueurs ne reçoivent que l'installateur
+et son fichier SHA-256 depuis le dépôt public `zxkiuby/LASTKEEP-Updates`, qui ne doit pas contenir
+les sources. Le workflow du dépôt privé construit l'installateur et le fournit comme artefact Actions.
 Pour chaque mise à jour :
 
 1. Modifier `GAME_VERSION` dans `config.py` et la version de `installer/version_info.txt`.
 2. Envoyer les changements sur GitHub.
 3. Créer et pousser un tag correspondant, par exemple `git tag v1.0.1` puis `git push origin v1.0.1`.
-4. Dans l'onglet Actions, attendre « Windows release » ; le workflow échoue si le tag ne correspond
-   pas à `GAME_VERSION`. La release apparaît ensuite dans l'onglet Releases.
+4. Dans le dépôt privé, onglet Actions : attendre la fin de « Windows release », puis télécharger
+   l'artefact `LASTKEEP-Setup-v1.0.1` depuis l'exécution.
+5. Dans le dépôt public `LASTKEEP-Updates`, créer une release avec le tag `v1.0.1` et joindre les
+   deux fichiers de l'artefact : `LASTKEEP-Setup-1.0.1.exe` et son `.sha256`.
+6. Le bouton Mettre à jour détectera cette release publique et vérifiera le SHA-256 avant lancement.
 
-Le dépôt doit autoriser GitHub Actions à créer des releases avec `GITHUB_TOKEN` (Settings > Actions
-> General > Workflow permissions : autoriser les permissions d'écriture). Le launcher utilise
-l'API publique GitHub Releases et ne demande aucun jeton aux joueurs.
+Le workflow n'a besoin que de lire le dépôt privé et d'enregistrer un artefact Actions. Le launcher
+utilise l'API publique GitHub Releases du dépôt d'installateurs et ne demande aucun jeton aux joueurs.
 
 ## Check-list à dérouler sur une machine propre (VM Windows sans Python)
 - [ ] Installation : dossier personnalisé accepté, pas d'admin requis en mode « utilisateur »

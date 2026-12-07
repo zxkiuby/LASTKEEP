@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 # Set this to the GitHub repository as OWNER/NAME once the repository exists.
-GITHUB_REPOSITORY = "zxkiuby/LASTKEEP"
+GITHUB_REPOSITORY = "zxkiuby/LASTKEEP-Updates"
 API_ROOT = "https://api.github.com/repos/{repo}/releases/latest"
 
 
